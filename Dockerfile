@@ -2,9 +2,9 @@ FROM node:22-slim
 
 WORKDIR /app
 
-# Install dependencies first for faster cached builds
+# Install dependencies cleanly using lockfile when present (no --force)
 COPY package.json bun.lock* package-lock.json* ./
-RUN npm ci || npm install
+RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
 # Copy application source
 COPY . .

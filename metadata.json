@@ -1,0 +1,6 @@
+{
+  "name": "FoodSystem",
+  "description": "منظومة تجارية متكاملة لإدارة محلات المواد الغذائية ونقاط البيع والمخزون والموردين مع لوحة إدارة مركزية",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -24,32 +24,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
 
-      - name: Install project dependencies (with Windows x64 optional bindings)
+      - name: Install project dependencies (npm install to avoid npm ci optional-deps bug)
         shell: bash
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci --include=optional
-          else
-            npm install --include=optional
-          fi
+          npm install --include=optional --no-audit --no-fund
 
-      - name: Verify Windows x64 native bindings
-        shell: bash
-        run: |
-          for pkg in \
-            "@rolldown/binding-win32-x64-msvc" \
-            "@esbuild/win32-x64" \
-            "@tailwindcss/oxide-win32-x64-msvc" \
-            "lightningcss-win32-x64-msvc"
-          do
-            if [ ! -d "node_modules/$pkg" ]; then
-              echo "::error::Missing required Windows native binding: $pkg"
-              exit 1
-            fi
-            echo "Verified native binding: $pkg"
-          done
+      - name: Diagnose & verify Windows x64 native bindings (Vite / Rolldown)
+        run: node scripts/ensure-windows-bindings.mjs
 
       - name: Build frontend bundle (dist)
         run: npm run build
@@ -58,7 +40,7 @@ jobs:
         run: npx esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist-server/server.mjs
 
       - name: Install Electron & electron-builder (build-only, keeps package.json clean)
-        run: npm install --no-save --include=optional electron@35 electron-builder@26
+        run: npm install --no-save --include=optional --no-audit --no-fund electron@35 electron-builder@26
 
       - name: Package Windows NSIS EXE installer
         env:

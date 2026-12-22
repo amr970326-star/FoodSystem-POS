@@ -11,11 +11,10 @@ $nodeVer = (node -v)
 Write-Host "Using Node.js $nodeVer" -ForegroundColor Green
 
 Write-Host "`n[1/5] Installing dependencies (including Windows x64 optional bindings)..." -ForegroundColor Yellow
-if (Test-Path "package-lock.json") {
-  npm ci --include=optional
-} else {
-  npm install --include=optional
-}
+npm install --include=optional --no-audit --no-fund
+
+Write-Host "`n[1.5/5] Diagnosing & verifying Windows x64 native bindings..." -ForegroundColor Yellow
+node scripts/ensure-windows-bindings.mjs
 
 Write-Host "`n[2/5] Building frontend (dist)..." -ForegroundColor Yellow
 npm run build
@@ -24,7 +23,7 @@ Write-Host "`n[3/5] Bundling backend server (dist-server/server.mjs)..." -Foregr
 npx esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist-server/server.mjs
 
 Write-Host "`n[4/5] Installing Electron & electron-builder temporarily..." -ForegroundColor Yellow
-npm install --no-save --include=optional electron@35 electron-builder@26
+npm install --no-save --include=optional --no-audit --no-fund electron@35 electron-builder@26
 
 Write-Host "`n[5/5] Building Windows NSIS installer (EXE)..." -ForegroundColor Yellow
 npx electron-builder --win nsis --x64 --config electron/electron-builder.json --publish never

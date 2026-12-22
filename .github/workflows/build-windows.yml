@@ -10,7 +10,7 @@ on:
       - 'v*'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-windows-exe:
@@ -58,3 +58,23 @@ jobs:
             release/FoodSystem-POS-Setup-*.exe.blockmap
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish EXE to GitHub Releases
+        if: success()
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          EXE_FILE=$(ls release/FoodSystem-POS-Setup-*.exe | head -n 1)
+          TAG_NAME="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then
+            TAG_NAME="windows-latest"
+          fi
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" "$EXE_FILE" --clobber
+          else
+            gh release create "$TAG_NAME" "$EXE_FILE" \
+              --title "FoodSystem POS Windows Installer ($TAG_NAME)" \
+              --notes "نسخة التثبيت الرسمية لنظام Windows — FoodSystem POS"
+          fi

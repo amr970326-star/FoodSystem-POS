@@ -455,7 +455,11 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({ user, 
     const durType = (store.license_duration_type as DurationType) || (store.is_permanent ? 'permanent' : 'months');
     setEditDurationType(durType === 'permanent' ? 'permanent' : durType === 'years' ? 'years' : durType === 'custom' ? 'custom' : 'months');
     setEditDurationValue(store.license_duration_value || 12);
-    setEditLicenseDate(store.license_expires_at.slice(0, 10));
+    setEditLicenseDate(
+      typeof store.license_expires_at === 'string' && store.license_expires_at
+        ? store.license_expires_at.slice(0, 10)
+        : new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10)
+    );
     setEditRenewFromCurrent(true);
     setEditNotes('');
     setEditGraceHours(store.offline_grace_hours || 72);
@@ -927,20 +931,30 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({ user, 
                               <>
                                 <div className={expired ? 'text-red-400 font-bold' : 'text-slate-200'}>
                                   {expired ? 'منتهي: ' : 'ينتهي: '}
-                                  {s.license_expires_at.slice(0, 10)}
+                                  {typeof s.license_expires_at === 'string' && s.license_expires_at
+                                    ? s.license_expires_at.slice(0, 10)
+                                    : 'غير محدد'}
                                 </div>
                                 <div className={daysRemaining !== null && daysRemaining <= 15 ? 'text-amber-400' : 'text-slate-500'}>
-                                  المتبقي: {daysRemaining} يوم
+                                  المتبقي: {daysRemaining ?? '—'} يوم
                                 </div>
                               </>
                             )}
                             <div className="text-[11px] text-slate-500">
-                              بدأ: {(s.license_started_at || s.created_at).slice(0, 10)}
+                              بدأ:{' '}
+                              {typeof (s.license_started_at || s.created_at) === 'string' &&
+                              (s.license_started_at || s.created_at)
+                                ? String(s.license_started_at || s.created_at).slice(0, 10)
+                                : '—'}
                             </div>
                           </td>
                           <td className="py-3 px-4 text-xs">
                             <span className={isOnline ? 'text-emerald-400 font-medium' : 'text-slate-400'}>
-                              {isOnline ? 'متصل الآن' : s.last_seen_at ? s.last_seen_at.replace('T', ' ').slice(0, 16) : 'لم يتصل بعد'}
+                              {isOnline
+                                ? 'متصل الآن'
+                                : typeof s.last_seen_at === 'string' && s.last_seen_at
+                                  ? s.last_seen_at.replace('T', ' ').slice(0, 16)
+                                  : 'لم يتصل بعد'}
                             </span>
                           </td>
                           <td className="py-3 px-4">
@@ -1709,9 +1723,13 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({ user, 
                       </div>
                     </div>
                     <div className="text-left font-mono-num shrink-0 space-y-0.5">
-                      <div className="text-slate-300">بدأ: {h.started_at.slice(0, 10)}</div>
+                      <div className="text-slate-300">
+                        بدأ: {typeof h.started_at === 'string' && h.started_at ? h.started_at.slice(0, 10) : '—'}
+                      </div>
                       <div className="text-emerald-400">
-                        {h.is_permanent ? 'بدون تاريخ انتهاء' : `ينتهي: ${h.expires_at.slice(0, 10)}`}
+                        {h.is_permanent
+                          ? 'بدون تاريخ انتهاء'
+                          : `ينتهي: ${typeof h.expires_at === 'string' && h.expires_at ? h.expires_at.slice(0, 10) : 'غير محدد'}`}
                       </div>
                     </div>
                   </div>

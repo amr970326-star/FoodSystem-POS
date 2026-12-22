@@ -6,3 +6,8 @@ coverage/
 *.log
 .env*
 !.env.example
+data/
+release/
+dist-server/
+*.dbS*
+*.sqlite*

@@ -10,11 +10,11 @@ if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
 $nodeVer = (node -v)
 Write-Host "Using Node.js $nodeVer" -ForegroundColor Green
 
-Write-Host "`n[1/5] Installing dependencies..." -ForegroundColor Yellow
+Write-Host "`n[1/5] Installing dependencies (including Windows x64 optional bindings)..." -ForegroundColor Yellow
 if (Test-Path "package-lock.json") {
-  npm ci
+  npm ci --include=optional
 } else {
-  npm install
+  npm install --include=optional
 }
 
 Write-Host "`n[2/5] Building frontend (dist)..." -ForegroundColor Yellow
@@ -24,7 +24,7 @@ Write-Host "`n[3/5] Bundling backend server (dist-server/server.mjs)..." -Foregr
 npx esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist-server/server.mjs
 
 Write-Host "`n[4/5] Installing Electron & electron-builder temporarily..." -ForegroundColor Yellow
-npm install --no-save electron@^35.0.0 electron-builder@^26.0.0
+npm install --no-save --include=optional electron@35 electron-builder@26
 
 Write-Host "`n[5/5] Building Windows NSIS installer (EXE)..." -ForegroundColor Yellow
 npx electron-builder --win nsis --x64 --config electron/electron-builder.json --publish never
